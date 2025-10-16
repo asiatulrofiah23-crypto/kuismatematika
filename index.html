@@ -1,0 +1,217 @@
+// Data Soal Pilihan Ganda AI (10 Soal)
+const quizData = [
+    {
+        question: "Apa singkatan dari AI?",
+        options: ["A. Artificial Interface", "B. Automated Information", "C. Artificial Intelligence", "D. Advanced Informatics"],
+        answer: "C. Artificial Intelligence"
+    },
+    {
+        question: "Siapa yang dianggap sebagai 'Bapak AI'?",
+        options: ["A. Bill Gates", "B. Alan Turing", "C. Jeff Bezos", "D. Elon Musk"],
+        answer: "B. Alan Turing"
+    },
+    {
+        question: "Cabang AI apa yang memungkinkan komputer 'belajar' dari data tanpa diprogram secara eksplisit?",
+        options: ["A. Robotics", "B. Machine Learning", "C. Natural Language Processing", "D. Expert Systems"],
+        answer: "B. Machine Learning"
+    },
+    {
+        question: "Apa fungsi utama dari Jaringan Saraf Tiruan (Artificial Neural Network)?",
+        options: ["A. Menyimpan data besar", "B. Melakukan komputasi kuantum", "C. Meniru cara kerja otak manusia untuk memproses informasi", "D. Mengelola database relasional"],
+        answer: "C. Meniru cara kerja otak manusia untuk memproses informasi"
+    },
+    {
+        question: "Algoritma AI yang digunakan untuk klasifikasi, regresi, dan pengenalan pola adalah:",
+        options: ["A. Data Warehousing", "B. Deep Learning", "C. Cloud Computing", "D. Blockchain"],
+        answer: "B. Deep Learning"
+    },
+    {
+        question: "Apa yang dimaksud dengan 'Turing Test'?",
+        options: ["A. Uji kecepatan internet", "B. Uji keamanan perangkat lunak", "C. Uji kemampuan mesin untuk menampilkan perilaku cerdas yang setara atau tidak dapat dibedakan dari manusia", "D. Uji performa grafis komputer"],
+        answer: "C. Uji kemampuan mesin untuk menampilkan perilaku cerdas yang setara atau tidak dapat dibedakan dari manusia"
+    },
+    {
+        question: "Bidang AI yang berfokus pada interaksi antara komputer dan bahasa manusia adalah...",
+        options: ["A. Computer Vision", "B. Natural Language Processing (NLP)", "C. Genetic Algorithms", "D. Quantum AI"],
+        answer: "B. Natural Language Processing (NLP)"
+    },
+    {
+        question: "Istilah 'Big Data' dalam konteks AI mengacu pada...",
+        options: ["A. Ukuran file gambar yang besar", "B. Kumpulan data yang sangat besar dan kompleks yang tidak dapat diproses oleh aplikasi pengolah data tradisional", "C. Server database berkapasitas besar", "D. Program AI yang sangat panjang"],
+        answer: "B. Kumpulan data yang sangat besar dan kompleks yang tidak dapat diproses oleh aplikasi pengolah data tradisional"
+    },
+    {
+        question: "Model AI yang sering digunakan untuk menghasilkan teks, kode, atau gambar baru disebut...",
+        options: ["A. Model Analitik", "B. Model Generatif", "C. Model Prediktif", "D. Model Klasifikasi"],
+        answer: "B. Model Generatif"
+    },
+    {
+        question: "Robotika adalah bidang yang terkait erat dengan AI. Apa fokus utama robotika?",
+        options: ["A. Pengembangan perangkat lunak keuangan", "B. Desain, konstruksi, operasi, dan aplikasi robot", "C. Penelitian biologi laut", "D. Pengelolaan jaringan komputer"],
+        answer: "B. Desain, konstruksi, operasi, dan aplikasi robot"
+    }
+];
+
+// Variabel Global
+let currentQuestionIndex = 0; // Melacak soal yang sedang ditampilkan
+// Array untuk menyimpan jawaban pengguna, diinisialisasi dengan null untuk 10 soal
+let userAnswers = new Array(quizData.length).fill(null);
+
+// Elemen DOM
+const questionCard = document.getElementById('question-card');
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const questionCount = document.getElementById('question-count');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const submitBtn = document.getElementById('submit-btn');
+const resultScreen = document.getElementById('result-screen');
+const finalScore = document.getElementById('final-score');
+
+
+/**
+ * Fungsi untuk menampilkan soal berdasarkan indeks saat ini.
+ */
+function displayQuestion() {
+    // Tambahkan class untuk memulai animasi transisi
+    questionCard.classList.remove('active');
+    setTimeout(() => {
+        // Hapus konten lama
+        optionsContainer.innerHTML = ''; 
+
+        const question = quizData[currentQuestionIndex];
+        
+        // Perbarui teks pertanyaan
+        questionText.textContent = question.question;
+        
+        // Perbarui nomor soal
+        questionCount.textContent = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+
+        // Buat dan tampilkan opsi jawaban
+        question.options.forEach((option, index) => {
+            const optionDiv = document.createElement('div');
+            optionDiv.classList.add('option');
+            optionDiv.textContent = option;
+            
+            // Tandai opsi yang sudah dipilih pengguna sebelumnya
+            if (userAnswers[currentQuestionIndex] === option) {
+                optionDiv.classList.add('selected');
+            }
+
+            // Tambahkan event listener untuk menangani pilihan jawaban
+            optionDiv.addEventListener('click', () => handleOptionSelect(optionDiv, option));
+            optionsContainer.appendChild(optionDiv);
+        });
+
+        // Perbarui status tombol navigasi
+        updateNavigationButtons();
+
+        // Tambahkan class untuk mengakhiri animasi transisi
+        questionCard.classList.add('active');
+    }, 150); // Waktu tunda untuk animasi
+}
+
+
+/**
+ * Fungsi untuk menangani pilihan jawaban oleh pengguna.
+ * @param {HTMLElement} selectedOptionDiv - Elemen opsi yang diklik.
+ * @param {string} selectedAnswer - Jawaban yang dipilih.
+ */
+function handleOptionSelect(selectedOptionDiv, selectedAnswer) {
+    // Hapus class 'selected' dari semua opsi di soal saat ini
+    Array.from(optionsContainer.children).forEach(option => {
+        option.classList.remove('selected');
+    });
+
+    // Tambahkan class 'selected' pada opsi yang baru dipilih
+    selectedOptionDiv.classList.add('selected');
+
+    // Simpan jawaban pengguna
+    userAnswers[currentQuestionIndex] = selectedAnswer;
+
+    // Perbarui tombol navigasi (untuk menampilkan tombol Submit jika ini soal terakhir)
+    updateNavigationButtons();
+}
+
+
+/**
+ * Fungsi untuk memperbarui status tombol navigasi (Sebelumnya, Selanjutnya, Submit).
+ */
+function updateNavigationButtons() {
+    // Tombol 'Sebelumnya'
+    prevBtn.disabled = currentQuestionIndex === 0;
+
+    // Tombol 'Selanjutnya'
+    if (currentQuestionIndex < quizData.length - 1) {
+        nextBtn.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+    } else {
+        // Ini adalah soal terakhir
+        nextBtn.classList.add('hidden');
+        // Tampilkan tombol 'Submit' hanya jika jawaban terakhir telah dipilih
+        if (userAnswers[currentQuestionIndex] !== null) {
+            submitBtn.classList.remove('hidden');
+        } else {
+            submitBtn.classList.add('hidden');
+        }
+    }
+}
+
+
+/**
+ * Fungsi untuk menghitung skor akhir kuis.
+ * @returns {number} Skor total.
+ */
+function calculateScore() {
+    let score = 0;
+    quizData.forEach((question, index) => {
+        if (userAnswers[index] === question.answer) {
+            score++;
+        }
+    });
+    return score;
+}
+
+
+/**
+ * Fungsi untuk menampilkan layar hasil akhir.
+ */
+function showResult() {
+    const score = calculateScore();
+    const totalQuestions = quizData.length;
+
+    // Sembunyikan semua elemen kuis
+    document.querySelector('header').classList.add('hidden');
+    questionCard.classList.add('hidden');
+    document.querySelector('.navigation-buttons').classList.add('hidden');
+
+    // Tampilkan layar hasil
+    resultScreen.classList.remove('hidden');
+    finalScore.textContent = `Skor Anda: ${score} dari ${totalQuestions}`;
+}
+
+
+// --- Event Listener Tombol Navigasi ---
+
+// Tombol 'Selanjutnya'
+nextBtn.addEventListener('click', () => {
+    if (currentQuestionIndex < quizData.length - 1) {
+        currentQuestionIndex++;
+        displayQuestion();
+    }
+});
+
+// Tombol 'Sebelumnya'
+prevBtn.addEventListener('click', () => {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        displayQuestion();
+    }
+});
+
+// Tombol 'Lihat Hasil'
+submitBtn.addEventListener('click', showResult);
+
+// --- Inisialisasi Kuis ---
+// Tampilkan soal pertama saat halaman dimuat
+displayQuestion();
